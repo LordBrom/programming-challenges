@@ -1,5 +1,5 @@
 import heapq
-from aoc import get_neighbors
+from aoc import get_neighbors, Directions as D
 
 #NS_SHAPE = "|"
 #EW_SHAPE = "-"
@@ -17,10 +17,7 @@ NE_SHAPE = "└"
 SW_SHAPE = "┐"
 WN_SHAPE = "┘"
 
-NORTH = "N"
-SOUTH = "S"
-EAST = "E"
-WEST = "W"
+START  = "S"
 
 class Pipe():
     def __init__(self, x, y, shape) -> None:
@@ -31,9 +28,9 @@ class Pipe():
         self.east = None
         self.south = None
         self.west = None
-        self.starting = shape == SOUTH
+        self.starting = shape == START
         self.distance = -1
-        self.main_loop = shape == SOUTH
+        self.main_loop = shape == START
 
     def __eq__(self, __o: object) -> bool:
         return (
@@ -46,7 +43,7 @@ class Pipe():
         return f'{self.x}, {self.y}: {self.shape}'
 
     def set_start_shape(self, pipe_grid):
-        if self.shape != "S":
+        if self.shape != START:
             return
 
         connections = [False, False, False, False]
@@ -117,25 +114,25 @@ class Pipe():
         first_run = None
         for i in range(2):
             dist = 0
-            if first_run != NORTH and self.north != None:
+            if first_run != D.NORTH and self.north != None:
                 current_pipe = self.north
-                direction = NORTH
-                first_run = NORTH
+                direction = D.NORTH
+                first_run = D.NORTH
 
-            elif first_run != SOUTH and self.south != None:
+            elif first_run != D.SOUTH and self.south != None:
                 current_pipe = self.south
-                direction = SOUTH
-                first_run = SOUTH
+                direction = D.SOUTH
+                first_run = D.SOUTH
 
-            elif first_run != EAST and self.east != None:
+            elif first_run != D.EAST and self.east != None:
                 current_pipe = self.east
-                direction = EAST
-                first_run = EAST
+                direction = D.EAST
+                first_run = D.EAST
 
-            elif first_run != WEST and self.west != None:
+            elif first_run != D.WEST and self.west != None:
                 current_pipe = self.west
-                direction = WEST
-                first_run = WEST
+                direction = D.WEST
+                first_run = D.WEST
 
             while current_pipe != self:
                 dist += 1
@@ -149,21 +146,21 @@ class Pipe():
                 else:
                     current_pipe.main_loop = True
 
-                if direction != SOUTH and current_pipe.north != None:
+                if direction != D.SOUTH and current_pipe.north != None:
                     current_pipe = current_pipe.north
-                    direction = NORTH
+                    direction = D.NORTH
 
-                elif direction != WEST and current_pipe.east != None:
+                elif direction != D.WEST and current_pipe.east != None:
                     current_pipe = current_pipe.east
-                    direction = EAST
+                    direction = D.EAST
 
-                elif direction != NORTH and current_pipe.south != None:
+                elif direction != D.NORTH and current_pipe.south != None:
                     current_pipe = current_pipe.south
-                    direction = SOUTH
+                    direction = D.SOUTH
 
-                elif direction != EAST and current_pipe.west != None:
+                elif direction != D.EAST and current_pipe.west != None:
                     current_pipe = current_pipe.west
-                    direction = WEST
+                    direction = D.WEST
 
         return result
 
@@ -171,112 +168,112 @@ class Pipe():
         current_pipe = None
         if self.north != None:
             current_pipe = self.north
-            direction = NORTH
+            direction = D.NORTH
 
         elif self.south != None:
             current_pipe = self.south
-            direction = SOUTH
+            direction = D.SOUTH
 
         elif self.east != None:
             current_pipe = self.east
-            direction = EAST
+            direction = D.EAST
 
         elif self.west != None:
             current_pipe = self.west
-            direction = WEST
+            direction = D.WEST
 
         while current_pipe != self:
             cpx = current_pipe.x
             cpy = current_pipe.y
 
-            if direction != SOUTH and current_pipe.north != None:
-                direction = NORTH
+            if direction != D.SOUTH and current_pipe.north != None:
+                direction = D.NORTH
 
-            elif direction != WEST and current_pipe.east != None:
-                direction = EAST
+            elif direction != D.WEST and current_pipe.east != None:
+                direction = D.EAST
 
-            elif direction != NORTH and current_pipe.south != None:
-                direction = SOUTH
+            elif direction != D.NORTH and current_pipe.south != None:
+                direction = D.SOUTH
 
-            elif direction != EAST and current_pipe.west != None:
-                direction = WEST
+            elif direction != D.EAST and current_pipe.west != None:
+                direction = D.WEST
 
             if current_pipe.shape == NS_SHAPE:
                 if 0 < cpx and isinstance(pipe_grid[cpy][cpx - 1], Ground):
-                    pipe_grid[cpy][cpx - 1].in_loop = direction == NORTH
+                    pipe_grid[cpy][cpx - 1].in_loop = direction == D.NORTH
 
                 if cpx < len(pipe_grid[0]) - 1 and isinstance(pipe_grid[cpy][cpx + 1], Ground):
-                    pipe_grid[cpy][cpx + 1].in_loop = direction == SOUTH
+                    pipe_grid[cpy][cpx + 1].in_loop = direction == D.SOUTH
 
             elif current_pipe.shape == EW_SHAPE:
                 if 0 < cpy and isinstance(pipe_grid[cpy - 1][cpx], Ground):
-                    pipe_grid[cpy - 1][cpx].in_loop = direction == EAST
+                    pipe_grid[cpy - 1][cpx].in_loop = direction == D.EAST
 
                 if cpy < len(pipe_grid) - 1 and isinstance(pipe_grid[cpy + 1][cpx], Ground):
-                    pipe_grid[cpy + 1][cpx].in_loop = direction == WEST
+                    pipe_grid[cpy + 1][cpx].in_loop = direction == D.WEST
 
             elif current_pipe.shape == ES_SHAPE:
                 if 0 < cpx and isinstance(pipe_grid[cpy][cpx - 1], Ground):
-                    pipe_grid[cpy][cpx - 1].in_loop = direction == EAST
+                    pipe_grid[cpy][cpx - 1].in_loop = direction == D.EAST
 
                 if cpx < len(pipe_grid[0]) - 1 and isinstance(pipe_grid[cpy][cpx + 1], Ground):
-                    pipe_grid[cpy][cpx + 1].in_loop = direction == SOUTH
+                    pipe_grid[cpy][cpx + 1].in_loop = direction == D.SOUTH
 
                 if 0 < cpy and isinstance(pipe_grid[cpy - 1][cpx], Ground):
-                    pipe_grid[cpy - 1][cpx].in_loop = direction == EAST
+                    pipe_grid[cpy - 1][cpx].in_loop = direction == D.EAST
 
                 if cpy < len(pipe_grid) - 1 and isinstance(pipe_grid[cpy + 1][cpx], Ground):
-                    pipe_grid[cpy + 1][cpx].in_loop = direction == SOUTH
+                    pipe_grid[cpy + 1][cpx].in_loop = direction == D.SOUTH
 
             elif current_pipe.shape == SW_SHAPE:
                 if 0 < cpx and isinstance(pipe_grid[cpy][cpx - 1], Ground):
-                    pipe_grid[cpy][cpx - 1].in_loop = direction == WEST
+                    pipe_grid[cpy][cpx - 1].in_loop = direction == D.WEST
 
                 if cpx < len(pipe_grid[0]) - 1 and isinstance(pipe_grid[cpy][cpx + 1], Ground):
-                    pipe_grid[cpy][cpx + 1].in_loop = direction == SOUTH
+                    pipe_grid[cpy][cpx + 1].in_loop = direction == D.SOUTH
 
                 if 0 < cpy and isinstance(pipe_grid[cpy - 1][cpx], Ground):
-                    pipe_grid[cpy - 1][cpx].in_loop = direction == SOUTH
+                    pipe_grid[cpy - 1][cpx].in_loop = direction == D.SOUTH
 
                 if cpy < len(pipe_grid) - 1 and isinstance(pipe_grid[cpy + 1][cpx], Ground):
-                    pipe_grid[cpy + 1][cpx].in_loop = direction == WEST
+                    pipe_grid[cpy + 1][cpx].in_loop = direction == D.WEST
 
             elif current_pipe.shape == WN_SHAPE:
                 if 0 < cpx and isinstance(pipe_grid[cpy][cpx - 1], Ground):
-                    pipe_grid[cpy][cpx - 1].in_loop = direction == NORTH
+                    pipe_grid[cpy][cpx - 1].in_loop = direction == D.NORTH
 
                 if cpx < len(pipe_grid[0]) - 1 and isinstance(pipe_grid[cpy][cpx + 1], Ground):
-                    pipe_grid[cpy][cpx + 1].in_loop = direction == WEST
+                    pipe_grid[cpy][cpx + 1].in_loop = direction == D.WEST
 
                 if 0 < cpy and isinstance(pipe_grid[cpy - 1][cpx], Ground):
-                    pipe_grid[cpy - 1][cpx].in_loop = direction == NORTH
+                    pipe_grid[cpy - 1][cpx].in_loop = direction == D.NORTH
 
                 if cpy < len(pipe_grid) - 1 and isinstance(pipe_grid[cpy + 1][cpx], Ground):
-                    pipe_grid[cpy + 1][cpx].in_loop = direction == WEST
+                    pipe_grid[cpy + 1][cpx].in_loop = direction == D.WEST
 
             elif current_pipe.shape == NE_SHAPE:
                 if 0 < cpx and isinstance(pipe_grid[cpy][cpx - 1], Ground):
-                    pipe_grid[cpy][cpx - 1].in_loop = direction == NORTH
+                    pipe_grid[cpy][cpx - 1].in_loop = direction == D.NORTH
 
                 if cpx < len(pipe_grid[0]) - 1 and isinstance(pipe_grid[cpy][cpx + 1], Ground):
-                    pipe_grid[cpy][cpx + 1].in_loop = direction == EAST
+                    pipe_grid[cpy][cpx + 1].in_loop = direction == D.EAST
 
                 if 0 < cpy and isinstance(pipe_grid[cpy - 1][cpx], Ground):
-                    pipe_grid[cpy - 1][cpx].in_loop = direction == EAST
+                    pipe_grid[cpy - 1][cpx].in_loop = direction == D.EAST
 
                 if cpy < len(pipe_grid) - 1 and isinstance(pipe_grid[cpy + 1][cpx], Ground):
-                    pipe_grid[cpy + 1][cpx].in_loop = direction == NORTH
+                    pipe_grid[cpy + 1][cpx].in_loop = direction == D.NORTH
 
-            if direction == NORTH and current_pipe.north != None:
+            if direction == D.NORTH and current_pipe.north != None:
                 current_pipe = current_pipe.north
 
-            elif direction == EAST and current_pipe.east != None:
+            elif direction == D.EAST and current_pipe.east != None:
                 current_pipe = current_pipe.east
 
-            elif direction == SOUTH and current_pipe.south != None:
+            elif direction == D.SOUTH and current_pipe.south != None:
                 current_pipe = current_pipe.south
 
-            elif direction == WEST and current_pipe.west != None:
+            elif direction == D.WEST and current_pipe.west != None:
                 current_pipe = current_pipe.west
 
 
@@ -354,7 +351,7 @@ def parse_pipes(data):
             if node == ".":
                 pipe_row.append(Ground(x, y))
 
-            elif node == SOUTH:
+            elif node == START:
                 start_pipe = Pipe(x, y, node)
                 pipe_row.append(start_pipe)
 

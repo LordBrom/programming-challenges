@@ -1,5 +1,43 @@
 import os
 from math import gcd
+from enum import Enum
+
+class Directions(Enum):
+    NORTH = "N"
+    SOUTH = "S"
+    EAST = "E"
+    WEST = "W"
+
+    def turn_left(dir):
+          if dir == Directions.NORTH:
+               return Directions.WEST
+          if dir == Directions.SOUTH:
+               return Directions.EAST
+          if dir == Directions.EAST:
+               return Directions.NORTH
+          if dir == Directions.WEST:
+               return Directions.SOUTH
+
+    def turn_right(dir):
+          if dir == Directions.NORTH:
+               return Directions.EAST
+          if dir == Directions.SOUTH:
+               return Directions.WEST
+          if dir == Directions.EAST:
+               return Directions.SOUTH
+          if dir == Directions.WEST:
+               return Directions.NORTH
+
+    def turn_around(dir):
+          if dir == Directions.NORTH:
+               return Directions.SOUTH
+          if dir == Directions.SOUTH:
+               return Directions.NORTH
+          if dir == Directions.EAST:
+               return Directions.WEST
+          if dir == Directions.WEST:
+               return Directions.EAST
+
 
 def manhattan_distance(point1: tuple, point2: tuple) -> float:
     if len(point1) != len(point2):
@@ -28,17 +66,17 @@ def get_neighbors(grid, x, y, diagonal = False):
             neighbors.append((nx, ny))
     return neighbors
 
-
 def get_neighbors_touple(grid, x, y, z):
     adjacent = [(-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0), \
-				(-1, 0, -1), (0, 1, -1), (1, 0, -1), (0, -1, -1), \
-				(-1, 0, 1), (0, 1, 1), (1, 0, 1), (0, -1, 1)]
+                (-1, 0, -1), (0, 1, -1), (1, 0, -1), (0, -1, -1), \
+                (-1, 0, 1), (0, 1, 1), (1, 0, 1), (0, -1, 1)]
     neighbors = []
     for dx, dy, dz in adjacent:
         nx, ny, nz = x + dx, y + dy, z + dz
         if 0 <= nx < len(grid[0]) and 0 <= ny < len(grid) and 0 <= nz < len(grid):
             neighbors.append((nx, ny, nz))
     return neighbors
+
 
 class Point:
     def __init__(self, x: int, y: int, z: int = 0) -> None:
@@ -70,24 +108,24 @@ class Point:
         self.z += other.z
 
 class AoC_Base():
-	def __init__(self, data, day = ""):
-		self.day = day
-		self.outFile = None
+    def __init__(self, data, day = ""):
+        self.day = day
+        self.outFile = None
 
-	def part1(self):
-		return "Not Implemented"
+    def part1(self):
+        return "Not Implemented"
 
-	def part2(self):
-		return "Not Implemented"
+    def part2(self):
+        return "Not Implemented"
 
-	def output(self, str):
-		if self.outFile == None:
-			self.create_output()
-		self.outFile.write(str + "\n")
+    def output(self, str):
+        if self.outFile == None:
+            self.create_output()
+        self.outFile.write(str + "\n")
 
-	def create_output(self):
-		if not os.path.exists("output"):
-			os.makedirs("output")
+    def create_output(self):
+        if not os.path.exists("output"):
+            os.makedirs("output")
 
-		self.outFile = open(f"output/day{self.day}.out", "w")
+        self.outFile = open(f"output/day{self.day}.out", "w")
 
