@@ -3,7 +3,7 @@ def parse_input(data):
     list_one = []
     list_two = []
     for line in data:
-        a = line.split("   ")
+        a = line.split()
         list_one.append(a[0])
         list_two.append(a[1])
     return list_one, list_two
@@ -21,6 +21,7 @@ def part1(data, test=False) -> str:
 
 def part2(data, test=False) -> str:
     list_one, list_two = parse_input(data)
+
     two_counts = {}
     for i in range(len(list_one)):
         if not list_two[i] in two_counts:
