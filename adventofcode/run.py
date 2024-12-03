@@ -75,7 +75,7 @@ def run_day(
         inFilePath = "y" + year + "/testInputs/day" + day + ".in"
     else:
         inFilePath = "y" + year + "/inputs/day" + day + ".in"
-    inFile = open(inFilePath, "r").read().split("\n")
+    inFile = open(inFilePath, "r", encoding="utf8").read().split("\n")
     inFile.pop()
 
     if not continuous:
@@ -132,8 +132,8 @@ def printLine(line: str, toFile: bool = False):
 def main(args=None) -> None:
     # run_all()
     # return
-    year = "2022"
-    day = "1"
+    year = "2024"
+    day = "3"
 
     runTest = input("(1) Run test; (2/else) Run actual: ") == "1"
     runPart1 = input("Run part 1 (y)/else: ") == ""
