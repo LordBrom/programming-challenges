@@ -1,60 +1,57 @@
-import re
 from aoc import get_neighbors
-from typing import Dict
 
 def follow_path(grid, position, end, path=[]):
     if position == end:
         return path
 
-    best = []
-
+    best = path
     for nx, ny in get_neighbors(grid, position[1], position[0]):
         if grid[ny][nx] == "#":
             continue
 
-        new_position = (ny, nx)
-        new_path = path.copy()
-        run_check = False
+        next_position = (ny, nx)
+        path_copy = path.copy()
+        check_position = False
         while True:
-            if new_position in new_path:
+            if next_position in path_copy:
                 break
-            new_path.append(new_position)
+            path_copy.append(next_position)
 
-            if grid[new_position[0]][new_position[1]] in ['^','>','v','<']:
-                if grid[new_position[0]][new_position[1]] == "^":
-                    new_position = (new_position[0] - 1, new_position[1])
+            if grid[next_position[0]][next_position[1]] in ['^','>','v','<']:
+                if grid[next_position[0]][next_position[1]] == "^":
+                    next_position = (next_position[0] - 1, next_position[1])
 
-                elif grid[new_position[0]][new_position[1]] == ">":
-                    new_position = (new_position[0], new_position[1] + 1)
+                elif grid[next_position[0]][next_position[1]] == ">":
+                    next_position = (next_position[0], next_position[1] + 1)
 
-                elif grid[new_position[0]][new_position[1]] == "v":
-                    new_position = (new_position[0] + 1, new_position[1])
+                elif grid[next_position[0]][next_position[1]] == "v":
+                    next_position = (next_position[0] + 1, next_position[1])
 
-                elif grid[new_position[0]][new_position[1]] == "<":
-                    new_position = (new_position[0], new_position[1] - 1)
+                elif grid[next_position[0]][next_position[1]] == "<":
+                    next_position = (next_position[0], next_position[1] - 1)
 
             else:
-                next_neighbors = get_neighbors(grid, new_position[1], new_position[0])
+                next_neighbors = get_neighbors(grid, next_position[1], next_position[0])
                 next_neighbors = [(n[1], n[0]) for n in next_neighbors if grid[n[1]][n[0]] != "#"]
 
                 if len(next_neighbors) != 2:
                     # only run check for intersections and dead ends
-                    run_check = True
+                    check_position = True
                     break
 
-                if not next_neighbors[0] in new_path:
-                    new_position = next_neighbors[0]
+                if not next_neighbors[0] in path_copy:
+                    next_position = next_neighbors[0]
 
-                elif not next_neighbors[1] in new_path:
-                    new_position = next_neighbors[1]
+                elif not next_neighbors[1] in path_copy:
+                    next_position = next_neighbors[1]
 
                 else:
                     break
 
-        if run_check:
-            check = follow_path(grid, new_position, end, new_path)
+        if check_position:
+            check = follow_path(grid, next_position, end, path_copy)
 
-            if check != None and len(check) > len(best):
+            if len(check) > len(best):
                 best = check
 
     return best
@@ -64,44 +61,18 @@ def follow_graph(graph, position, end, path=[], total=0):
         return total
 
     best = 0
-
-    for next in graph[position].connections:
+    for next in graph[position]:
         if next in path:
             continue
         new_path = path.copy()
         new_path.append(next)
 
-        check = follow_graph(graph, next, end, new_path, total + graph[position].connections[next])
-
-        if check != None and check > best:
-            best = check
+        best = max(best, follow_graph(graph, next, end, new_path, total + graph[position][next]))
 
     return best
 
-def parse_input(data, part2 = False):
-    start, end = None, None
-    grid = []
-    for i,row in enumerate(data):
-        if i == 0:
-            start = (0, row.index("."))
-        elif i == len(data) - 1:
-            end = (i, row.index("."))
-
-        if part2:
-            grid.append([n for n in re.sub("([\^\>v\<])", ".", row)])
-        else:
-            grid.append([n for n in row])
-
-    return grid, start, end
-
-class Intersection():
-    def __init__(self, y, x) -> None:
-        self.y = y
-        self.x = x
-        self.connections: Dict[str, int] = {}
-
-def build_graph(grid, start, end):
-    intersections = {}
+def build_graph(data, start):
+    nodes = {}
     done = set()
     queue = [start]
     while len(queue) > 0:
@@ -109,20 +80,20 @@ def build_graph(grid, start, end):
         if current in done:
             continue
         done.add(current)
-        if not current in intersections:
-            intersections[current] = Intersection(current[0], current[1])
+        if not current in nodes:
+            nodes[current] = {}
 
-        for nx, ny in get_neighbors(grid, current[1], current[0]):
+        for nx, ny in get_neighbors(data, current[1], current[0]):
             step = (ny, nx)
-            if grid[step[0]][step[1]] == "#":
+            if data[step[0]][step[1]] == "#":
                 continue
             dist = 1
             path = set()
             path.add(current)
             while True:
                 path.add(step)
-                neighbors = get_neighbors(grid, step[1], step[0])
-                neighbors = [(n[1], n[0]) for n in neighbors if grid[n[1]][n[0]] != "#"]
+                neighbors = get_neighbors(data, step[1], step[0])
+                neighbors = [(n[1], n[0]) for n in neighbors if data[n[1]][n[0]] != "#"]
                 if len(neighbors) != 2:
                     break
 
@@ -134,22 +105,21 @@ def build_graph(grid, start, end):
                     step = neighbors[1]
                     dist += 1
 
-            if not step in intersections:
-                intersections[step] = Intersection(step[0], step[1])
+            if not step in nodes:
+                nodes[step] = {}
 
-            intersections[current].connections[step] = dist
-            intersections[step].connections[current] = dist
+            nodes[current][step] = dist
+            nodes[step][current] = dist
             queue.append(step)
 
-    return intersections
-
+    return nodes
 
 def part1(data, test=False) -> str:
-    grid, start, end = parse_input(data)
-    return str(len(follow_path(grid, start, end, [])))
+    start, end = (0, data[0].index(".")), (len(data) - 1, data[len(data) - 1].index("."))
+    return str(len(follow_path(data, start, end, [])))
 
 
 def part2(data, test=False) -> str:
-    grid, start, end = parse_input(data, True)
-    intersections = build_graph(grid, start, end)
-    return str(follow_graph(intersections, start, end, []))
+    start, end = (0, data[0].index(".")), (len(data) - 1, data[len(data) - 1].index("."))
+    graph = build_graph(data, start)
+    return str(follow_graph(graph, start, end, []))
