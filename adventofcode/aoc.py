@@ -55,14 +55,14 @@ def least_common_multiple(nums):
 
     return lcm
 
-def get_neighbors(grid, x, y, diagonal = False):
+def get_neighbors(grid, x: int, y: int, diagonal: bool = False):
     adjacent = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     if diagonal:
         adjacent = [(-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1,-1), (0, -1)]
     neighbors = []
     for dx, dy in adjacent:
         nx, ny = x + dx, y + dy
-        if 0 <= nx < len(grid[0]) and 0 <= ny < len(grid):
+        if is_in_grid(grid, nx, ny):
             neighbors.append((nx, ny))
     return neighbors
 
@@ -76,6 +76,10 @@ def get_neighbors_touple(grid, x, y, z):
         if 0 <= nx < len(grid[0]) and 0 <= ny < len(grid) and 0 <= nz < len(grid):
             neighbors.append((nx, ny, nz))
     return neighbors
+
+def is_in_grid(grid, x: int, y: int):
+    return 0 <= x < len(grid[0]) and 0 <= y < len(grid)
+
 
 
 class Point:
