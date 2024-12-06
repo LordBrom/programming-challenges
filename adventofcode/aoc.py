@@ -39,6 +39,39 @@ class Directions(Enum):
                return Directions.EAST
 
 
+class Direction():
+    def __init__(self, dir = Directions.NORTH) -> None:
+        self.dir = dir
+
+    def __str__(self) -> str:
+        return str(self.dir)
+
+    def __hash__(self):
+        return hash(self.dir)
+
+    def __eq__(self, __o: object) -> bool:
+        return self.dir == __o.dir
+
+    def turn_left(self):
+        self.dir = Directions.turn_left(self.dir)
+
+    def turn_right(self):
+        self.dir = Directions.turn_right(self.dir)
+
+    def turn_around(self):
+        self.dir = Directions.turn_around(self.dir)
+
+    def next_step(self, pos):
+        if self.dir == Directions.NORTH:
+            return [pos[0] - 1, pos[1]]
+        elif self.dir == Directions.SOUTH:
+            return [pos[0] + 1, pos[1]]
+        elif self.dir == Directions.EAST:
+            return [pos[0], pos[1] + 1]
+        elif self.dir == Directions.WEST:
+            return [pos[0], pos[1] - 1]
+
+
 def manhattan_distance(point1: tuple, point2: tuple) -> float:
     if len(point1) != len(point2):
         raise Exception("The 2 points require the same number of coords")
