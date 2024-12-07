@@ -1,7 +1,9 @@
+import os
 import typing
 import sys
 import time
 from importlib import import_module
+from colorama import Fore, Style
 
 OUTPUT = ""
 
@@ -32,20 +34,22 @@ def outputAnswer(part, answer, time):
     timeStr = str("{:,.0f}".format(time)) + " ms"
     try:
         printLine(
-            "| Part {} | {} | {} |{}".format(
+            "| Part {} | {} | {}{}{} |".format(
                 part,
                 answer.ljust(50, " "),
+                Fore.GREEN if time < 60000 else Fore.RED,
                 timeStr.rjust(15, " "),
-                "" if time < 60000 else " :C",
+                Style.RESET_ALL
             )
         )
     except:
         printLine(
-            "| Part {} | {} | {} |{}".format(
+            "| Part {} | {} | {}{}{} |".format(
                 part,
                 "!!! NOT STRING !!!".ljust(50, " "),
+                Fore.GREEN if time < 60000 else Fore.RED,
                 timeStr.rjust(15, " "),
-                "" if time < 60000 else " :C",
+                Style.RESET_ALL
             )
         )
 
@@ -133,10 +137,14 @@ def main(args=None) -> None:
     # run_all()
     # return
     year = "2024"
-    day = "3"
+    day = "6"
+
+    os.system('cls' if os.name == 'nt' else 'clear')
 
     runTest = input("(1) Run test; (2/else) Run actual: ") == "1"
     runPart1 = input("Run part 1 (y)/else: ") == ""
+
+    os.system('cls' if os.name == 'nt' else 'clear')
 
     run_day(year, day, runTest, runPart1)
 

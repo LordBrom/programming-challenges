@@ -1,6 +1,11 @@
 import os
 from math import gcd
 from enum import Enum
+from colorama import Fore, Style
+
+import time
+
+
 
 class Directions(Enum):
     NORTH = "N"
@@ -38,6 +43,16 @@ class Directions(Enum):
           if dir == Directions.WEST:
                return Directions.EAST
 
+    def get_character(dir):
+        if dir == Directions.NORTH:
+            return "^"
+        if dir == Directions.SOUTH:
+            return "v"
+        if dir == Directions.EAST:
+            return ">"
+        if dir == Directions.WEST:
+            return "<"
+
 
 class Direction():
     def __init__(self, dir = Directions.NORTH) -> None:
@@ -50,7 +65,7 @@ class Direction():
         return hash(self.dir)
 
     def __eq__(self, __o: object) -> bool:
-        return self.dir == __o.dir
+        return (isinstance(__o, Direction) and self.dir == __o.dir) or (isinstance(__o, Directions) and self.dir == __o)
 
     def turn_left(self):
         self.dir = Directions.turn_left(self.dir)
@@ -88,6 +103,7 @@ def least_common_multiple(nums):
 
     return lcm
 
+
 def get_neighbors(grid, x: int, y: int, diagonal: bool = False):
     adjacent = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     if diagonal:
@@ -112,7 +128,6 @@ def get_neighbors_touple(grid, x, y, z):
 
 def is_in_grid(grid, x: int, y: int):
     return 0 <= x < len(grid[0]) and 0 <= y < len(grid)
-
 
 
 class Point:
@@ -166,3 +181,35 @@ class AoC_Base():
 
         self.outFile = open(f"output/day{self.day}.out", "w")
 
+def print_grid(grid, path = [], pos=None, dir=None, floor="."):
+    os.system('cls' if os.name == 'nt' else 'clear')
+    side_to_center = 10
+    if pos == None:
+        r_range = range(min(len(grid), (side_to_center * 2 + 1)))
+        c_range = range(min(len(grid[0]), (side_to_center * 2 + 1)))
+    else:
+        r_start = max(0, pos[0] - side_to_center)
+        c_start = max(0, pos[1] - side_to_center)
+
+        r_end = min(r_start + (side_to_center * 2 + 1), len(grid))
+        c_end = min(c_start + (side_to_center * 2 + 1), len(grid[0]))
+
+        r_range = range(r_start, r_end)
+        c_range = range(c_start, c_end)
+
+    for r in r_range:
+        out_str = ''
+        for c in c_range:
+            if pos != None and dir != None and [r,c] == pos:
+                out_str += Fore.GREEN + Directions.get_character(dir)
+            elif pos != None and [r,c] == pos:
+                out_str += Fore.GREEN + 'O'
+            elif (r,c) in path:
+                out_str += Fore.YELLOW + 'X'
+            elif grid[r][c] == floor:
+                out_str += Fore.WHITE + str(grid[r][c])
+            else:
+                out_str += Fore.RED + str(grid[r][c])
+            out_str += ' '
+        out_str += Style.RESET_ALL
+        print(out_str)
