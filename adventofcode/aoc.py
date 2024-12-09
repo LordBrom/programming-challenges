@@ -181,7 +181,7 @@ class AoC_Base():
 
         self.outFile = open(f"output/day{self.day}.out", "w")
 
-def print_grid(grid, path = [], pos=None, dir=None, floor="."):
+def print_grid(grid, path=[], pos=None, dir=None, floor="."):
     os.system('cls' if os.name == 'nt' else 'clear')
     side_to_center = 10
     if pos == None:
