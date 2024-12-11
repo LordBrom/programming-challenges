@@ -1,4 +1,6 @@
 
+from functools import lru_cache
+
 def mark_stone(stone):
     if stone == 0:
         return [1]
@@ -11,7 +13,6 @@ def mark_stone(stone):
 
 
 def blink(stones, steps = 1):
-    print("blink", stones)
     for _ in range(steps):
         new_stones = []
         for i,stone in enumerate(stones):
@@ -23,6 +24,33 @@ def blink(stones, steps = 1):
     return stones
 
 
+STONE_MAP = {}
+
+
+@lru_cache(maxsize=1000)
+def blink_stone(stone, steps, step = 0):
+    #global STONE_MAP
+    if step >= steps:
+        return [stone]
+
+    #global STONE_MAP
+    #if stone in STONE_MAP and len(STONE_MAP[stone]) > steps:
+    #    return STONE_MAP[stone][steps]
+
+    #if not stone in STONE_MAP:
+    #    STONE_MAP[stone] = [[stone]]
+
+    marked_stones = mark_stone(stone)
+    r = []
+    for n_stone in marked_stones:
+        r = r + blink_stone(n_stone, steps, step + 1)
+    #STONE_MAP[stone].append(r)
+    #print(STONE_MAP)
+    #input()
+    return r
+
+
+
 def part1(data, test=False) -> str:
     result = 0
     stones = [int(x) for x in data[0].split(" ")]
@@ -32,4 +60,7 @@ def part1(data, test=False) -> str:
 def part2(data, test=False) -> str:
     result = 0
     stones = [int(x) for x in data[0].split(" ")]
-    return str(len(blink_stone(2, 2, 75)))
+    global STONE_MAP
+    for stone in stones:
+        result += len(blink_stone(stone, 25))
+    return str(result)
