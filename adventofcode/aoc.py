@@ -181,9 +181,8 @@ class AoC_Base():
 
         self.outFile = open(f"output/day{self.day}.out", "w")
 
-def print_grid(grid, path=[], pos=None, dir=None, floor="."):
+def print_grid(grid, path=[], pos=None, dir=None, floor=".", side_to_center=10):
     os.system('cls' if os.name == 'nt' else 'clear')
-    side_to_center = 10
     if pos == None:
         r_range = range(min(len(grid), (side_to_center * 2 + 1)))
         c_range = range(min(len(grid[0]), (side_to_center * 2 + 1)))
@@ -200,9 +199,9 @@ def print_grid(grid, path=[], pos=None, dir=None, floor="."):
     for r in r_range:
         out_str = ''
         for c in c_range:
-            if pos != None and dir != None and [r,c] == pos:
+            if pos != None and dir != None and [r,c] == list(pos):
                 out_str += Fore.GREEN + Directions.get_character(dir)
-            elif pos != None and [r,c] == pos:
+            elif pos != None and [r,c] == list(pos):
                 out_str += Fore.GREEN + 'O'
             elif (r,c) in path:
                 out_str += Fore.YELLOW + 'X'
