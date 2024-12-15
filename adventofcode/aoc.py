@@ -53,6 +53,26 @@ class Directions(Enum):
         if dir == Directions.WEST:
             return "<"
 
+    def get_direction(dir):
+        if dir == "^":
+            return Directions.NORTH
+        if dir == "v":
+            return Directions.SOUTH
+        if dir == ">":
+            return Directions.EAST
+        if dir == "<":
+            return Directions.WEST
+
+    def next_step(dir, pos):
+        if dir == Directions.NORTH:
+            return (pos[0] - 1, pos[1])
+        elif dir == Directions.SOUTH:
+            return (pos[0] + 1, pos[1])
+        elif dir == Directions.EAST:
+            return (pos[0], pos[1] + 1)
+        elif dir == Directions.WEST:
+            return (pos[0], pos[1] - 1)
+
 
 class Direction():
     def __init__(self, dir = Directions.NORTH) -> None:
@@ -201,14 +221,25 @@ def print_grid(grid, path=[], pos=None, dir=None, floor=".", side_to_center=10):
         for c in c_range:
             if pos != None and dir != None and [r,c] == list(pos):
                 out_str += Fore.GREEN + Directions.get_character(dir)
+
             elif pos != None and [r,c] == list(pos):
                 out_str += Fore.GREEN + 'O'
-            elif (r,c) in path:
+
+            elif (r,c) in path or [r,c] in path:
                 out_str += Fore.YELLOW + 'X'
+
             elif grid[r][c] == floor:
                 out_str += Fore.WHITE + str(grid[r][c])
+
+            elif grid[r][c] == True:
+                out_str += Fore.WHITE + "."
+
+            elif grid[r][c] == False:
+                out_str += Fore.RED + "#"
+
             else:
                 out_str += Fore.RED + str(grid[r][c])
             out_str += ' '
+
         out_str += Style.RESET_ALL
         print(out_str)
