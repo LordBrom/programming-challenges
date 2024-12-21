@@ -1,5 +1,5 @@
 from sys import maxsize
-from aoc import Directions as D
+from functools import lru_cache
 
 NUM_PAD = {
     "A": (3, 2),
@@ -26,7 +26,7 @@ MOV_PAD = {
 
 NUM_PAD_MAP = {}
 
-def make_map(depth = 2):
+def make_map():
     global NUM_PAD_MAP
     for p1 in NUM_PAD:
         for p2 in NUM_PAD:
@@ -34,6 +34,7 @@ def make_map(depth = 2):
             pos1 = NUM_PAD[p1]
             pos2 = NUM_PAD[p2]
             step1 = get_move_blank(pos1, pos2, NUM_PAD['B'])
+
             for s_1 in step1:
                 step2 = mov_pad(s_1 + "A", MOV_PAD)
                 for s_2 in step2:
@@ -42,13 +43,6 @@ def make_map(depth = 2):
                         min_move = min(min_move, len(s_3))
 
             NUM_PAD_MAP[p1 + "-" + p2] = min_move
-
-def over_blank(pos, move, blank):
-    for m in move:
-        pos = D.next_step(D.get_direction(m), pos)
-        if pos == blank:
-            return True
-    return False
 
 def mov_pad(code, map):
     pos = map['A']
@@ -126,6 +120,21 @@ def get_move_blank_2(p1, p2, blank):
             return False
     return move
 
+DEPTH = 2
+@lru_cache(maxsize=None)
+def pad_input(code, depth=0):
+    if depth == DEPTH:
+        return len(code)
+    r = 0
+    for chunk in code[:-1].split("A"):
+        c = maxsize
+        step = mov_pad(chunk + "A", MOV_PAD)
+        for s in step:
+            c = min(c, pad_input(s, depth + 1))
+        r += c
+    return r
+
+
 def part1(data, test=False) -> str:
 
     result = 0
@@ -143,5 +152,17 @@ def part1(data, test=False) -> str:
     return str(result)
 
 def part2(data, test=False) -> str:
+    global DEPTH
+    DEPTH = 25
     result = 0
+
+    for code in data:
+        num_part = int(code[:-1])
+        step = mov_pad(code, NUM_PAD)
+        r_step = maxsize
+        for s in step:
+            r_step = min(r_step, pad_input(s))
+        result += (r_step * num_part)
+
+
     return str(result)
