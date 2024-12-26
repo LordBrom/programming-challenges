@@ -123,6 +123,11 @@ def least_common_multiple(nums):
 
     return lcm
 
+def binToDec(n):
+    return int(n,2)
+def decToBin(n):
+    return bin(n)[2:]
+
 
 def get_neighbors(grid, x: int, y: int, diagonal: bool = False):
     adjacent = [(-1, 0), (0, 1), (1, 0), (0, -1)]
