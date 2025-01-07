@@ -1,4 +1,5 @@
 from typing import List
+import os
 
 class Acre:
     def __init__(self, start) -> None:
@@ -72,6 +73,20 @@ class LumberArea:
             result += "\n" + rowStr
         return result
 
+    def get_state(self):
+        s = ""
+
+        for r in range(len(self.area)):
+            for c in range(len(self.area[r])):
+                if self.area[r][c] == ".":
+                    s += "0"
+                elif self.area[r][c] == "#":
+                    s += "1"
+                elif self.area[r][c] == "|":
+                    s += "2"
+
+        return s
+
     def minutePass(self):
         for r in self.area:
             for a in r:
@@ -118,7 +133,25 @@ def part1(data, test=False) -> str:
 
 def part2(data, test=False) -> str:
     lumberArea = LumberArea(data)
+    found_states = set()
+    start = None
+    cycle = []
+
     for t in range(1000000000):
         lumberArea.minutePass()
+        state = lumberArea.get_state()
+
+        if state in found_states:
+            if start == None:
+                start = t
+                found_states = set()
+            else:
+                cycle_len = t - start
+                target = (1000000000 - start) % cycle_len
+                return str(cycle[target - 1])
+
+        if start != None:
+            cycle.append(lumberArea.result())
+        found_states.add(state)
 
     return str(lumberArea.result())

@@ -1,6 +1,12 @@
 class HashString:
-    def __init__(self, lengths, hashSize=256) -> None:
-        self.lengths = [int(x) for x in lengths.split(",")]
+    def __init__(self, input, hashSize=256, input_is_list=False, extra=[17,31,73,47,23]) -> None:
+        if input_is_list:
+            self.lengths = [int(x) for x in input.split(",")]
+        else:
+            self.lengths = [ord(x) for x in input]
+
+        self.lengths += extra
+
         self.nums = list(range(hashSize))
         self.skipSize = 0
         self.position = 0
@@ -14,7 +20,7 @@ class HashString:
                 result += " {} ".format(self.nums[i])
         return result
 
-    def doTwists(self, count=1):
+    def doTwists(self, count=64):
         for i in range(count):
             for length in self.lengths:
 
@@ -64,22 +70,19 @@ def part1(data, test=False) -> str:
     length = 256
     if test:
         length = 5
-    hashString = HashString(data, length)
-    hashString.doTwists()
+    hashString = HashString(data, length, input_is_list=True, extra=[])
+    hashString.doTwists(1)
     return str(hashString.checkSum())
 
 
 def part2(data, test=False) -> str:
     data = data[0]
-    extraLengths = "17,31,73,47,23"
-    lengths = ""
-    if data == []:
-        data = ""
 
-    for char in data:
-        lengths += str(ord(char)) + ","
-    lengths += extraLengths
 
-    hashString = HashString(lengths)
-    hashString.doTwists(64)
+    #for char in data:
+    #    lengths += str(ord(char)) + ","
+    #lengths += extraLengths
+
+    hashString = HashString(data)
+    hashString.doTwists()
     return hashString.final_hash()
