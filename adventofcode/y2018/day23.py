@@ -1,6 +1,7 @@
 import sys
 import re
 from aoc import manhattan_distance
+import heapq
 
 
 class NanoBot:
@@ -45,6 +46,33 @@ def part1(data, test=False) -> str:
 
 
 def part2(data, test=False) -> str:
+    result = 0
+    bots, _ = parseInput(data)
+
+    heap = []
+
+    for bot in bots:
+        dist = abs(bot.x) + abs(bot.y) + abs(bot.z)
+        heap.append((max(0, dist - bot.r), 1))
+        heap.append((dist + bot.r + 1, -1))
+    heapq.heapify(heap)
+
+    count = 0
+    maxCount = 0
+    while heap:
+        dist, b = heapq.heappop(heap)
+
+        count += b
+
+        if count > maxCount:
+            result = dist
+            maxCount = count
+
+    return str(result)
+
+#94481123 - low
+
+def part2_(data, test=False) -> str:
     nanoBots = parseInput(data)[0]
     best = 0
     bestPos = [0, 0, 0]
@@ -67,6 +95,8 @@ def part2(data, test=False) -> str:
     xRange = [xMin, xMax + 1]
     yRange = [yMin, yMax + 1]
     zRange = [zMin, zMax + 1]
+
+    print(xRange, yRange, zRange)
 
     for x in range(xRange[0], xRange[1]):
         for y in range(yRange[0], yRange[1]):
