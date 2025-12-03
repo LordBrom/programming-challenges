@@ -23,14 +23,10 @@ def part2(data, test=False) -> str:
         dist = int(n[1:])
         s_dial = dial
         if dir == "L":
-            dial -= dist
+            dial -= dist - (100 * (dist // 100))
         else:
-            dial += dist
+            dial += dist - (100 * (dist // 100))
         result += (dist // 100)
-        if dir == "L":
-            dial += 100 * (dist // 100)
-        else:
-            dial -= 100 * (dist // 100)
         if dial > 99 or (dial < 0 and s_dial > 0) or dial == 0:
             result += 1
         dial %= 100
