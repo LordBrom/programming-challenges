@@ -248,3 +248,27 @@ def print_grid(grid, path=[], pos=None, dir=None, floor=".", side_to_center=10):
 
         out_str += Style.RESET_ALL
         print(out_str)
+
+
+class Spans():
+    def __init__(self):
+        self.spans = []
+
+    def add_span(self, span_start, span_end):
+        new_span = [span_start, span_end]
+
+        to_remove = []
+        for i in range(len(self.spans)):
+            if self.spans[i][0] <= new_span[0] <= self.spans[i][1] \
+                or self.spans[i][1] >= new_span[1] >= self.spans[i][0] \
+                or new_span[0] <= self.spans[i][0] <= new_span[1] \
+                or new_span[1] >= self.spans[i][1] >= new_span[0]:
+                    new_span[0] = min(new_span[0], self.spans[i][0])
+                    new_span[1] = max(new_span[1], self.spans[i][1])
+                    to_remove.append(i)
+
+        for p in to_remove[::-1]:
+            self.spans.pop(p)
+
+        self.spans.append(new_span)
+
