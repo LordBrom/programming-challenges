@@ -1,7 +1,8 @@
 import os
-from math import gcd
+from math import gcd, dist
 from enum import Enum
 from colorama import Fore, Style
+from typing import Dict
 
 import time
 
@@ -13,6 +14,7 @@ class Directions(Enum):
     EAST = "E"
     WEST = "W"
 
+    @staticmethod
     def turn_left(dir):
           if dir == Directions.NORTH:
                return Directions.WEST
@@ -23,6 +25,7 @@ class Directions(Enum):
           if dir == Directions.WEST:
                return Directions.SOUTH
 
+    @staticmethod
     def turn_right(dir):
           if dir == Directions.NORTH:
                return Directions.EAST
@@ -33,6 +36,7 @@ class Directions(Enum):
           if dir == Directions.WEST:
                return Directions.NORTH
 
+    @staticmethod
     def turn_around(dir):
           if dir == Directions.NORTH:
                return Directions.SOUTH
@@ -43,6 +47,7 @@ class Directions(Enum):
           if dir == Directions.WEST:
                return Directions.EAST
 
+    @staticmethod
     def get_character(dir):
         if dir == Directions.NORTH:
             return "^"
@@ -53,16 +58,18 @@ class Directions(Enum):
         if dir == Directions.WEST:
             return "<"
 
-    def get_direction(dir):
-        if dir == "^":
+    @staticmethod
+    def get_direction(dir: str):
+        if dir in ["^", "w"]:
             return Directions.NORTH
-        if dir == "v":
+        if dir in ["v", "s"]:
             return Directions.SOUTH
-        if dir == ">":
+        if dir in [">", "d"]:
             return Directions.EAST
-        if dir == "<":
+        if dir in ["<", "a"]:
             return Directions.WEST
 
+    @staticmethod
     def next_step(dir, pos):
         if dir == Directions.NORTH:
             return (pos[0] - 1, pos[1])
@@ -125,15 +132,23 @@ def least_common_multiple(nums):
 
 def binToDec(n):
     return int(n,2)
-def decToBin(n):
-    return bin(n)[2:]
+def decToBin(n, l=0 ):
+    b = bin(n)[2:]
+    while len(b) < l:
+        b = "0" + b
+    return
+def hexToBin(n, l=8 ):
+    return bin(int(n, 16))[2:].zfill(l)
 
 
-def get_neighbors(grid, x: int, y: int, diagonal: bool = False):
+def get_neighbors(grid, x: int = None, y: int = None, pos = None, diagonal: bool = False):
     adjacent = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     if diagonal:
         adjacent = [(-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1,-1), (0, -1)]
     neighbors = []
+    if x == None and y == None and pos != None:
+        x = pos[0]
+        y = pos[1]
     for dx, dy in adjacent:
         nx, ny = x + dx, y + dy
         if is_in_grid(grid, nx, ny):
@@ -152,7 +167,7 @@ def get_neighbors_touple(grid, x, y, z):
     return neighbors
 
 def is_in_grid(grid, x: int, y: int):
-    return 0 <= x < len(grid[0]) and 0 <= y < len(grid)
+    return 0 <= x < len(grid) and 0 <= y < len(grid[0])
 
 
 class Point:
@@ -183,6 +198,12 @@ class Point:
         self.x += other.x
         self.y += other.y
         self.z += other.z
+
+    def dist_to_point(self, other: "Point") -> float:
+        return dist(self.as_tuple(), other.as_tuple())
+
+    def manhattan_dist_to_point(self, other: "Point") -> float:
+        return manhattan_distance(self.as_tuple(), other.as_tuple())
 
 class AoC_Base():
     def __init__(self, data, day = ""):
@@ -271,4 +292,31 @@ class Spans():
             self.spans.pop(p)
 
         self.spans.append(new_span)
+
+class Grid():
+    def __init__(self, data: list, map: Dict = {"#": True, ".": False}):
+        self.map = map
+        self.reverse_map = {v: k for k, v in map.items()}
+        self.grid = [[map[x] for x in row] for row in data]
+        self.height = len(self.grid)
+        self.width = len(self.grid[0])
+
+    def __str__(self) -> str:
+        output = ""
+        for row in self.grid:
+            output += "".join([self.reverse_map[x] for x in row])
+            output += "\n"
+        return output
+
+    def get_pos(self, row, col, error_outside=False):
+        if not self.is_in_grid(row, col):
+            if error_outside:
+                raise Exception(f"position ({row},{col}) is outside the grid. Grid size: {self.height}x{self.width}")
+            else:
+                return None
+        return self.grid[row][col]
+
+    def is_in_grid(self, row, col):
+        return 0 <= row < len(self.grid) and 0 <= col < len(self.grid[0])
+
 
