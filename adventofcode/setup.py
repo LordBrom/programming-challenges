@@ -1,11 +1,15 @@
 import sys
+from datetime import datetime, timedelta
 
 
 def main(args=None):
-    year = input("Year: ")
-    day = input("Day: ")
+    now = datetime.now() + timedelta(days=1)
+    thisYear = now.year
+    thisDay = now.day
+    year = input(f"Year ({thisYear}): ") or str(thisYear)
+    day = input(f"Day ({thisDay}): ") or str(thisDay)
 
-    default = ' \n\
+    default = '\n\
 def part1(data, test=False) -> str:\n\
     result = 0\n\
     return str(result)\n\
